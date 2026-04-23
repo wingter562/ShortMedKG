@@ -1,0 +1,37 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KG 问答对话</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div>
+          <h1>医学 KG 对话台</h1>
+          <div class="hint">输入问题后回车或点击发送</div>
+        </div>
+        <div class="hint">本地服务 · 单轮问答</div>
+      </header>
+      <div class="chat" id="chat">
+        <div class="msg assistant">你好，我是你的 KG 问答助手。可以直接提问。</div>
+      </div>
+      <div class="controls">
+        <div class="toggles">
+          <label class="toggle">
+            <input type="checkbox" id="useLlm" checked />
+            使用 LLM 生成答案
+          </label>
+        </div>
+        <div class="row">
+          <textarea id="question" placeholder="例如：化脓性脑膜炎可能有哪些并发症？"></textarea>
+          <button id="sendBtn">发送</button>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>

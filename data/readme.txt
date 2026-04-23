@@ -1,0 +1,3 @@
+CMeEE-V2用于训练NER模型,其中CMeEE-V2_trian/dev_pop_refine是增量标注过pop的数据集
+CMeIE-V2用于训练RE模型
+CMID用于intent训练意图识别模型
