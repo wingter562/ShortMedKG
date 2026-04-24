@@ -1,4 +1,6 @@
-# 中文医疗知识图谱构建与问答系统
+# Chinese Medical Knowledge Graph Construction and Question Answering System
+
+An entity recognition, relation extraction, knowledge graph construction, and retrieval-augmented question answering system based on Chinese medical text. This project integrates Chinese medical datasets such as CMeEE-V2, CMeIE-V2, and CMID, and builds a complete pipeline from medical text to structured triples, Neo4j knowledge graph, and a Web-based QA interface.
 
 基于中文医学文本的实体识别、关系抽取、知识图谱构建与检索增强问答系统。项目整合 CMeEE-V2、CMeIE-V2 和 CMID 等中文医学数据集，构建从医学文本到结构化三元组、Neo4j 知识图谱以及 Web 问答界面的完整流程。
 
@@ -6,71 +8,79 @@
 
 ## Overview
 
+This project focuses on automatic construction of a Chinese medical knowledge graph and its downstream QA applications. It mainly addresses entity recognition, relation extraction, graph import, and graph-based question answering from medical text. The system first uses BERT to identify medical entities such as diseases, symptoms, drugs, examinations, body parts, and populations, then uses a relation extraction model to predict medical relations between entity pairs, and finally imports the extracted triples into Neo4j. It also supports knowledge graph question answering through both command-line and local Web interfaces.
+
 本项目面向中文医疗知识图谱自动构建与问答应用，主要解决医学文本中的实体识别、实体关系抽取、图谱导入和图谱问答问题。系统首先使用 BERT 识别疾病、症状、药物、检查、部位、人群等医学实体，再使用关系抽取模型预测实体对之间的医学关系，最终将抽取出的三元组导入 Neo4j，并支持命令行和本地 Web 页面的知识图谱问答。
 
-项目提供三个核心资产：
+The project provides three core assets:
 
-1. **基于CMeEE-V2增量标注pop标签的数据集**：通过label-studio手工标注人群标签
+1. **A dataset with incrementally annotated `pop` labels based on CMeEE-V2**: population labels are manually annotated through Label Studio.
 
-2. **中文医疗知识抽取流程**：覆盖 NER、RE、规则匹配、三元组抽取、CSV 导出和 Neo4j 导入。
+2. **A Chinese medical knowledge extraction pipeline**: covering NER, RE, rule matching, triple extraction, CSV export, and Neo4j import.
 
-3. **KG+LLM 问答框架**：通过实体识别和关系分类、规则匹配生成 Cypher 查询，并可调用大语言模型生成自然语言答案。
-
-   
+3. **A KG+LLM question answering framework**: generating Cypher queries through entity recognition, relation classification, and rule matching, and optionally calling a large language model to generate natural language answers.
 
 ## Key Features
 
-- **医学实体识别**：基于 BERT 的多头 NER 模型，同时识别基础医学实体和人群类实体。
-- **医学关系抽取**：使用 `[E1] [/E1] [E2] [/E2]` 标记实体位置，基于 BERT 预测 44 类医学关系及 `no_relation`。
-- **知识图谱构建**：将预测三元组导出为 Neo4j 可导入的 `nodes.csv` 和 `edges.csv`。
-- **知识图谱问答**：支持命令行问答和本地 Web 问答，查询 Neo4j 后可选择调用 LLM 生成最终回答。
-- **评估脚本**：提供 NER、RE 和 QA 的独立评估入口，便于复现实验结果。
+- **Medical entity recognition**: a BERT-based multi-head NER model that recognizes both core medical entities and population-related entities.
+- **Medical relation extraction**: using `[E1] [/E1] [E2] [/E2]` to mark entity positions, and predicting 44 medical relation types plus `no_relation` with BERT.
+- **Knowledge graph construction**: exporting predicted triples into Neo4j-importable `nodes.csv` and `edges.csv`.
+- **Knowledge graph question answering**: supporting command-line QA and local Web QA, with optional LLM-based final answer generation after querying Neo4j.
+- **Evaluation scripts**: providing standalone evaluation entries for NER, RE, and QA to facilitate experimental reproduction.
 
 ## System Architecture
 
+The system adopts a pipeline design of "data processing - model training - knowledge extraction - graph construction - question answering service".
+
 系统采用“数据处理 - 模型训练 - 知识抽取 - 图谱构建 - 问答服务”的流水线设计。
 
-| Component | Responsibility |
-| --- | --- |
-| NER Model | 识别医学实体，实体类型包括疾病、症状、药物、部位、检查、人群等。 |
-| RE Model | 对候选实体对进行关系分类，输出医学 SPO 三元组。 |
-| Intent Model | 识别用户问句意图，仅作为规则匹配关系的补充。 |
-| KG Builder | 将三元组去重、过滤后导出为 Neo4j 节点和边。 |
-| QA Engine | 根据问题抽取实体和关系，生成 Cypher 查询并返回图谱结果。 |
-| Web Chat | 基于 Python HTTPServer 提供本地问答界面。 |
+| Component    | Responsibility                                               |
+| ------------ | ------------------------------------------------------------ |
+| NER Model    | Recognizes medical entities, including diseases, symptoms, drugs, body parts, examinations, and populations. |
+| RE Model     | Performs relation classification on candidate entity pairs and outputs medical SPO triples. |
+| Intent Model | Recognizes user query intent and serves only as a supplement to rule-based relation matching. |
+| KG Builder   | Deduplicates and filters triples, then exports them as Neo4j nodes and edges. |
+| QA Engine    | Extracts entities and relations from questions, generates Cypher queries, and returns graph results. |
+| Web Chat     | Provides a local QA interface based on Python HTTPServer.    |
 
 ### Entity Types
 
-| Type | Description |
-| --- | --- |
-| `dis` | 疾病 |
-| `sym` | 症状/临床表现 |
-| `dru` | 药物 |
-| `pro` | 医疗程序/治疗或检查操作 |
-| `bod` | 身体部位 |
-| `mic` | 微生物 |
-| `ite` | 检查项目 |
-| `equ` | 医疗设备 |
-| `dep` | 科室 |
-| `pop` | 人群 |
+| Type  | Description                                            |
+| ----- | ------------------------------------------------------ |
+| `dis` | Disease                                                |
+| `sym` | Symptom / Clinical manifestation                       |
+| `dru` | Drug                                                   |
+| `pro` | Medical procedure / treatment or examination operation |
+| `bod` | Body part                                              |
+| `mic` | Microorganism                                          |
+| `ite` | Examination item                                       |
+| `equ` | Medical equipment                                      |
+| `dep` | Department                                             |
+| `pop` | Population                                             |
+
+Current entity statistics in the refined NER dataset are: `bod` 31,467, `dis` 25,699, `sym` 22,415, `pro` 13,007, `dru` 5,945, `ite` 5,749, `pop` 2,938, `mic` 2,964, `equ` 1,053, and `dep` 431.
 
 当前精修 NER 数据中的实体统计：`bod` 31,467，`dis` 25,699，`sym` 22,415，`pro` 13,007，`dru` 5,945，`ite` 5,749，`pop` 2,938，`mic` 2,964，`equ` 1,053，`dep` 431。
 
 ### Relation Types
 
+The relation extraction task currently covers 44 medical relation types, such as clinical manifestation, cause, prevention, drug treatment, surgical treatment, auxiliary treatment, radiotherapy, chemotherapy, laboratory examination, imaging examination, department, complications, lesion site, transmission route, high-risk factors, differential diagnosis, and prognosis.
+
 关系抽取任务当前覆盖 44 类医学关系，例如：临床表现、病因、预防、药物治疗、手术治疗、辅助治疗、放射治疗、化疗、实验室检查、影像学检查、就诊科室、并发症、发病部位、传播途径、高危因素、鉴别诊断、预后状况等。
 
 ## Measurement Environment
 
-| Item | Version / Configuration |
-| --- | --- |
-| OS | Windows 11 |
-| GPU | NVIDIA GeForce RTX 3060 Laptop GPU |
-| NVIDIA Driver | 581.83 |
-| CUDA | 11.3 (PyTorch CUDA), driver supports CUDA 13.0 |
-| Neo4j Python Driver | 5.28.3 |
+| Item                | Version / Configuration                        |
+| ------------------- | ---------------------------------------------- |
+| OS                  | Windows 11                                     |
+| GPU                 | NVIDIA GeForce RTX 3060 Laptop GPU             |
+| NVIDIA Driver       | 581.83                                         |
+| CUDA                | 11.3 (PyTorch CUDA), driver supports CUDA 13.0 |
+| Neo4j Python Driver | 5.28.3                                         |
 
 ## Installation
+
+It is recommended to create an isolated environment using Conda or venv.
 
 建议使用 Conda 或 venv 创建独立环境。
 
@@ -80,8 +90,6 @@ conda activate medical-kg
 pip install torch transformers scikit-learn numpy pandas tqdm matplotlib datasets neo4j openai
 ```
 
-
-
 ## Quick Start
 
 ### 1. Train NER
@@ -90,7 +98,7 @@ pip install torch transformers scikit-learn numpy pandas tqdm matplotlib dataset
 python ner_train.py
 ```
 
-评估 NER：
+Evaluate NER:
 
 ```bash
 python ner_eval.py --dev_file data/CMeEE-V2/CMeEE-V2_dev_pop_refine.json --model_dir ner_model
@@ -102,7 +110,7 @@ python ner_eval.py --dev_file data/CMeEE-V2/CMeEE-V2_dev_pop_refine.json --model
 python re_train.py
 ```
 
-评估 RE：
+Evaluate RE:
 
 ```bash
 python re_eval.py --model_path best_re_model.pt --eval_file data/CMeIE-V2/CMeIE-V2_dev.jsonl
@@ -140,12 +148,14 @@ python export_neo4j_csv.py \
   --score-threshold 0.8
 ```
 
+After placing `nodes.csv` and `edges.csv` into the Neo4j import directory, you can import them using Neo4j Admin Import or Cypher `LOAD CSV`. The exact import method depends on your Neo4j version and deployment setup.
+
 将 `nodes.csv` 和 `edges.csv` 放入 Neo4j import 目录后，可使用 Neo4j Admin Import 或 Cypher `LOAD CSV` 导入。导入方式取决于你的 Neo4j 版本和部署方式。
 
 ### 6. Command-line QA
 
 ```bash
-python qa_query.py --question "你的医学问题内容"
+python qa_query.py --question "your medical question"
 ```
 
 ### 7. Web Chat
@@ -154,7 +164,7 @@ python qa_query.py --question "你的医学问题内容"
 python web_chat.py --host 127.0.0.1 --port 8000
 ```
 
-QA 评估入口：
+QA evaluation entry:
 
 ```bash
 python qa_eval.py \
@@ -167,39 +177,37 @@ python qa_eval.py \
 
 ### Ner
 
-<img src="./README.assets/image-20260423173301863.png" alt="image-20260423173301863" style="zoom:67%;" />
-
-
+<img src="./README.assets/image-20260423173301863.png" style="zoom:67%;" />
 
 ### Re
 
-<img src="./README.assets/image-20260423171730987.png" alt="image-20260423171730987" style="zoom:67%;" />
+<img src="./README.assets/image-20260423171730987.png" style="zoom:67%;" />
 
 ## Data and Model Availability
 
-本项目使用或参考了以下公开中文医疗 NLP 数据资源：
+This project uses or references the following public Chinese medical NLP resources:
 
-- CMeEE-V2: 中文医学命名实体识别数据集
-- CMeIE-V2: 中文医学关系抽取数据集
+- CMeEE-V2: Chinese medical named entity recognition dataset
+- CMeIE-V2: Chinese medical relation extraction dataset
 - CMID: Chinese Medical Intent Dataset
 
-本项目的 NER、关系抽取和意图识别模块均使用 `bert-base-chinese` 作为基础编码器。
+The NER, relation extraction, and intent classification modules in this project all use `bert-base-chinese` as the backbone encoder.
 
-请从 Hugging Face 下载预训练模型，并放置到项目根目录下的 `bert-base-chinese/` 文件夹中：
+Please download the pretrained model from Hugging Face and place it under the project root directory in the `bert-base-chinese/` folder：
 
 - https://huggingface.co/google-bert/bert-base-chinese
 
 ## Contribution
 
-欢迎提交 Issue 或 Pull Request 改进数据处理、模型训练、图谱构建和问答效果。提交代码前请确保：
+Issues and pull requests are welcome to improve data processing, model training, graph construction, and QA performance. Before submitting code, please ensure that:
 
-1. 不包含敏感密钥和个人隐私数据。
-2. 可以通过对应的训练、评估或推理命令运行。
-3. 新增数据遵守原始数据集许可证。
+1. It does not contain sensitive keys or private personal data.
+2. It can run correctly with the corresponding training, evaluation, or inference commands.
+3. Any newly added data complies with the original dataset licenses.
 
 ## References
 
-本项目的关系抽取模块在数据处理流程和模型设计思路上参考了 CMeIE-V2-NER 项目：
+The relation extraction module in this project was inspired by the data processing workflow and modeling ideas of the CMeIE-V2-NER project:
 
 - CMeIE-V2-NER: https://github.com/wubingheng111/CMeIE-V2-NER
 
@@ -210,5 +218,3 @@ python qa_eval.py \
 - Wentai Wu, JNU
 
 - HaoMin Ye, JNU
-
-  
